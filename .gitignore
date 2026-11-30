@@ -1,0 +1,7 @@
+# rendered output: frames, clips, scores and the pages that build.py writes
+out/
+frames/
+*.page.html
+__pycache__/
+data/
+tools/local.env
