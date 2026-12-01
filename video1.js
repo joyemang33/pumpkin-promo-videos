@@ -144,7 +144,7 @@ const SLABS = 12, KEEP = Math.round(SLABS * LOC[1] / LOC[0]), SLAB = { w: 420, h
 const ERRS = [[9, 1.5], [5, 2], [2, 2.5]];        // [the slab an error sticks to, the beat it lands on]
 function rsi2(l, d, g, x0) {
   const at = B(3.5), u = prog(l, at, B(1), out), land = pulse(l, at + B(1), B(1)), step = SLAB.h + SLAB.gap;
-  const under = (x, str, o, fill, n = SLABS) => { const p = PW(x0 + x + SLAB.w / 2, BD, n * step); text([p[0], p[1] - 40], str, { class: 'bx', 'text-anchor': 'middle', opacity: o, style: `fill:${fill}` }, g); };
+  const under = (x, str, o, fill, n = SLABS) => { const p = PW(x0 + x + SLAB.w / 2, BD, n * step); text([p[0], p[1] - 62], str, { class: 'bx', 'text-anchor': 'middle', opacity: o, style: `fill:${fill}` }, g); };
   for (let i = 0; i < SLABS; i++) {
     const e = enter(l, B(0.25 + i * 0.125), B(0.4)); if (e.o <= 0) continue;
     const z = i * step + e.dz;
@@ -157,7 +157,7 @@ function rsi2(l, d, g, x0) {
     el('rect', { width: 200, height: 72, fill: '#fff', stroke: INK, 'stroke-width': SW }, q);
     text([100, 50], 'error', { class: 'bx', 'text-anchor': 'middle', style: 'font-size:40px' }, q);
   });
-  under(0, 'fcs2 harness', enter(l, B(0.5)).o * (1 - 0.45 * u), INK);
+  under(0, 'FrontierCS 2', enter(l, B(0.5)).o * (1 - 0.45 * u), INK);
   for (let k = 0; k < KEEP; k++) {
     const f = prog(l, at + B(k * 0.15), B(0.8), out); if (f <= 0) continue;
     const from = (SLABS - KEEP + k) * step, x = x0 + RX * f, z = lerp(from, k * step, f) + 160 * Math.sin(Math.PI * f), gg = el('g', {}, g);
@@ -257,7 +257,7 @@ const T1 = [
   [messy, 6, 'Multi-agent, multi-sandbox runs get messy.', [(2 * COLX + BW + ROWY) / 2 + 60, -205], 0.76],
   [file, 4, 'Use one file to define the workflow.', [CARD.w / 2, -CARD.h / 2]],
   [shapes, 8, 'Every role in its own sandbox.', up(rowMid(5 * STEP2), 40), 0.74],
-  [rsi2, 6, 'Less effort to build RSI workflows.', [(RX + SLAB.w + BD / 2) / 2, -190], 0.85],
+  [rsi2, 6, 'Less effort to build RSI workflows.', [(RX + SLAB.w + BD / 2) / 2, -225], 0.85],
   [limits, 6, 'Set a budget for each resource.', [990, -300], 0.6],
   [guard, 6, 'Clear goal. Clear metric. Clear isolation.', up(rowMid(1640), 60), 0.88],
   [gather, 4, 'Build complex RSI workflows today.', GATHER.mid],
