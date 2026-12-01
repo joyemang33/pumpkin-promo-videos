@@ -58,9 +58,9 @@ const FLOWS = [
   ['rtx-h100', [['agent'], ['runner', 'H100', 'Cycles'], ['judge', 'H100 ×5', 'Cycles']]],
   ['agentic-ppl', [['agent'], ['runner', '2×H100 ×8', 'Flint + Inkling'], ['judge', '×21'], ['evaluator', '2×H100 ×4', 'Flint + Inkling']]],
 ];
-const SEGS = [4.5, 6.5, 4.25, 4.75], STARTS = SEGS.map((_, i) => SEGS.slice(0, i).reduce((a, b) => a + b, 0)), STEP2 = 400;   // the beats each workflow stays
+const SEGS = [5.5, 7.5, 5.25, 5.75], STARTS = SEGS.map((_, i) => SEGS.slice(0, i).reduce((a, b) => a + b, 0)), STEP2 = 400;   // the beats each workflow stays
 // vllm's swe role: SWE-bench's own sandboxes, one to a task, which the role's sandbox takes in
-const LOAD = { at: 1.2, fall: 0.8 };   // the beat a workflow's models start to drop into their boxes, and the beats a drop takes
+const LOAD = { at: 1.2, fall: 0.8, gap: 0.9 };   // the beat a workflow's models start to drop into their boxes, the beats a drop takes, the beats between a box's two models
 const MINI = { n: 12, w: 84, d: 56, h: 58, at: 2.4, fly: 4 };
 function shapes(l, d, g, x0) {
   const e0 = enter(l, -B(3), B(1)), n = Math.max(0, STARTS.findLastIndex(b => l >= B(b))), SEG = SEGS[n], ls = l - B(STARTS[n]), [name, roles] = FLOWS[n];
@@ -78,15 +78,18 @@ function shapes(l, d, g, x0) {
   for (const [role, on, fill, x, e, model, mt] of shown) {
     const many = on && /×(\d+)$/.exec(on), k = many ? Math.min(4, +many[1] - 1) : 0;
     for (let i = k; i > 0; i--) popBox(all, e, [x0 + x, x0 + x + BW], [i * 44, i * 44 + BD], [0, BH], fill, INK);
-    const took = Math.max(name === 'vllm' && role === 'swe' ? pulse(ls, B(MINI.fly + 0.9), B(1)) : 0, model ? pulse(ls, mt + B(LOAD.fall), B(1)) : 0);
+    const took = Math.max(name === 'vllm' && role === 'swe' ? pulse(ls, B(MINI.fly + 0.9), B(1)) : 0, ...(model ? model.split(' + ').map((_, j) => pulse(ls, mt + B(LOAD.fall + j * LOAD.gap), B(1))) : []));
     const bx = named(all, { ...e, k: e.k * (1 + 0.06 * took) }, x0 + x, 0, 0, role, on || '', fill);
     flashFront(bx, x0 + x, took);
     if (model && bx) {
-      // the model the role holds: a card that drops into the box, then a sticker in its front's corner
-      const u = prog(ls, mt, B(LOAD.fall), v => v * v), w = 19 * model.length + 30, h = 46, X = x0 + x, in_ = prog(ls, mt + B(LOAD.fall), B(0.25), out);
-      if (u > 0 && u < 1) { const z = lerp(BH + 200, BH / 2, u), c = el('g', { opacity: clamp(u * 6) * clamp((1 - u) * 3) }, all);
-        box(PW, [X + BW / 2 - w / 2, X + BW / 2 + w / 2], [BD / 2 - 14, BD / 2 + 14], [z, z + 64], '#fff', INK, SW, c);
-        frontText(PW, X + BW / 2, BD / 2 - 14, z + 32, model, { class: 'bx', style: 'font-size:30px' }, c); }
+      // the models the role holds: each a card that drops into the box in its turn, then one sticker in its front's corner
+      const parts = model.split(' + '), w = 19 * model.length + 30, h = 46, X = x0 + x, in_ = prog(ls, mt + B(LOAD.fall + (parts.length - 1) * LOAD.gap), B(0.25), out);
+      parts.forEach((part, j) => {
+        const u = prog(ls, mt + B(j * LOAD.gap), B(LOAD.fall), v => v * v), cw = 19 * part.length + 30; if (u <= 0 || u >= 1) return;
+        const z = lerp(BH + 200, BH / 2, u), c = el('g', { opacity: clamp(u * 6) * clamp((1 - u) * 3) }, all);
+        box(PW, [X + BW / 2 - cw / 2, X + BW / 2 + cw / 2], [BD / 2 - 14, BD / 2 + 14], [z, z + 64], '#fff', INK, SW, c);
+        frontText(PW, X + BW / 2, BD / 2 - 14, z + 32, part, { class: 'bx', style: 'font-size:30px' }, c);
+      });
       if (in_ > 0) { const st = el('g', { opacity: in_ }, bx);
         el('polygon', { points: pts([PW(X, 0, BH - h), PW(X + w, 0, BH - h), PW(X + w, 0, BH), PW(X, 0, BH)]), fill: INK, stroke: INK, 'stroke-width': SW, 'stroke-linejoin': 'round' }, st);
         frontText(PW, X + w / 2, 0, BH - h / 2, model, { class: 'bs', stroke: 'none', style: 'fill:#fff;font-size:26px;font-weight:600' }, st); }
@@ -123,7 +126,7 @@ function guard(l, d, g, x0) {
   // the reach for the held-out data: it runs to the wall and stops there
   const hitAt = B(3.5), ru = prog(l, B(2.75), B(0.75), u => u * u), bounce = pulse(l, hitAt, B(1)), gone = prog(l, hitAt + B(0.75), B(0.5));
   // the score: the judge's one answer, which crosses the wall back to the agent
-  const su = prog(l, B(5), B(2.25)), pass = pulse(l, B(5.6), B(1)), got = pulse(l, B(7.25), B(1));
+  const su = prog(l, B(5), B(3.5), u => u), pass = pulse(l, B(5.9), B(1)), got = pulse(l, B(8.5), B(1));
   // the agent's sandbox: one plot on the floor, which ends at the wall
   const fr = prog(l, B(0.25), B(1), out);
   if (fr > 0) {
@@ -267,8 +270,8 @@ const up = (m, by) => [m[0], m[1] - by];
 const T1 = [
   [messy, 6, 'Multi-agent, multi-sandbox runs get messy.', [(2 * COLX + BW + ROWY) / 2 + 60, -205], 0.76],
   [file, 4, 'Use one file to define the workflow.', [CARD.w / 2, -CARD.h / 2]],
-  [shapes, 10, ['Every role in its own sandbox.', 'Centralized communication management.'], up(rowMid(5 * STEP2), 40), 0.74],
-  [rsi2, 6, 'Less effort to build RSI workflows.', [(RX + SLAB.w + BD / 2) / 2, -225], 0.85],
+  [shapes, 12, ['Every role in its own sandbox.', 'Centralized communication management.'], up(rowMid(5 * STEP2), 40), 0.74],
+  [rsi2, 6, 'Less effort and error in RSI workflows.', [(RX + SLAB.w + BD / 2) / 2, -225], 0.85],
   [limits, 6, 'Set a budget for each resource.', [990, -300], 0.6],
   [guard, 6, 'Clear goal. Clear metric. Clear isolation.', up(rowMid(1640), 60), 0.88],
   [gather, 4, 'Build complex RSI workflows today.', GATHER.mid],
@@ -289,7 +292,7 @@ const T1 = [
   LIMITS.forEach((_, i) => { cue(at(limits) + B(i * 0.4), 'pop', 'track'); cue(at(limits) + B(1 + i * 0.4), 'fill', 'used'); });
   CALLS.forEach(([s]) => cue(at(limits) + B(s), 'pop', 'train call')); hit(at(limits) + B(CALLS[2][0] + CALLS[2][1]), 'down', 'call stopped at its limit');
   cue(at(guard) + B(0.25), 'fill', 'sandbox wall'); cue(at(guard) + B(1), 'swish', 'goal in'); hit(at(guard) + B(1.5), 'pop', 'judge'); cue(at(guard) + B(2), 'fill', 'wall');
-  cue(at(guard) + B(2.75), 'swish', 'reach'); hit(at(guard) + B(3.5), 'down', 'blocked'); cue(at(guard) + B(5), 'swish', 'score'); hit(at(guard) + B(7.25), 'ding', 'score lands');
+  cue(at(guard) + B(2.75), 'swish', 'reach'); hit(at(guard) + B(3.5), 'down', 'blocked'); cue(at(guard) + B(5), 'swish', 'score'); hit(at(guard) + B(8.5), 'ding', 'score lands');
   TASKS.forEach((_, i) => cue(at(gather) + B(0.3 + i * 0.18), 'pop', 'workflow')); cue(at(gather) + B(GATHER.go), 'swish', 'drawn together'); hit(at(gather) + B(GATHER.go + 1.45), 'key', 'pumpkin');
   cue(END - B(1), 'whoosh', 'logo to the middle'); cue(END + B(2), 'chime', 'logo'); cue(END + B(3), 'chime2', 'address');
   cue(END, 'outro', 'the beat stops');
