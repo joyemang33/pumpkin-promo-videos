@@ -86,7 +86,11 @@ function render(t) {
       const [a, b, draw] = STATIONS[j];
       draw(t - a, b - a, world, j * D);
     }
-    for (const [a, b, , cap] of STATIONS) if (cap) hero(t, a, b, cap);
+    // a station's caption, or its captions in turn, each for an equal part of its time
+    for (const [a, b, , cap] of STATIONS) [].concat(cap || []).forEach((str, i, all) => {
+      const d = (b - a) / all.length, last = i === all.length - 1;
+      hero(t, a + i * d, last ? b : a + (i + 1) * d + PAN, str);
+    });
   }
   // the logos: the opening's pair, then Pumpkin's alone in its corner
   const S0 = 4.5, GAP = 130, pw = WORDMARK.w * S0, fw = FCS.w * S0, x0 = (W - pw - GAP - fw) / 2, y0 = H / 2 - 24 * S0 / 2;

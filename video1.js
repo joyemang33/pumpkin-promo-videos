@@ -267,7 +267,7 @@ const up = (m, by) => [m[0], m[1] - by];
 const T1 = [
   [messy, 6, 'Multi-agent, multi-sandbox runs get messy.', [(2 * COLX + BW + ROWY) / 2 + 60, -205], 0.76],
   [file, 4, 'Use one file to define the workflow.', [CARD.w / 2, -CARD.h / 2]],
-  [shapes, 10, 'One place for sandboxes and communication.', up(rowMid(5 * STEP2), 40), 0.74],
+  [shapes, 10, ['Every role in its own sandbox.', 'Centralized communication management.'], up(rowMid(5 * STEP2), 40), 0.74],
   [rsi2, 6, 'Less effort to build RSI workflows.', [(RX + SLAB.w + BD / 2) / 2, -225], 0.85],
   [limits, 6, 'Set a budget for each resource.', [990, -300], 0.6],
   [guard, 6, 'Clear goal. Clear metric. Clear isolation.', up(rowMid(1640), 60), 0.88],
