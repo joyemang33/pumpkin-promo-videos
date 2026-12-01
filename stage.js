@@ -90,12 +90,12 @@ function render(t) {
   }
   // the logos: the opening's pair, then Pumpkin's alone in its corner
   const S0 = 4.5, GAP = 130, pw = WORDMARK.w * S0, fw = FCS.w * S0, x0 = (W - pw - GAP - fw) / 2, y0 = H / 2 - 24 * S0 / 2;
-  const a = prog(t, 0, beats(1), out), b = prog(t, beats(1), beats(1), out);
+  const a = prog(t, 0.3, 0.1), drawn = prog(t, 0.35, beats(2.5), u => u), b = prog(t, beats(3), beats(1), out);
   const go = prog(t, INTRO - beats(3), beats(2.5)), gone = 1 - prog(t, INTRO - beats(3.25), beats(1));
   // the closing: the logo glides back to the middle, and the address of the code comes in under it
   const back2 = prog(t, END, beats(2)), yc = y0 - 50, adr = prog(t, END + beats(3), beats(1), out);
-  const lx = lerp(lerp(x0, CORNER2.x, go), x0 + (pw + GAP + fw) / 2 - pw / 2, back2), ly = lerp(lerp(y0 + 24 * (1 - a), CORNER2.y, go), yc, back2), ls = lerp(lerp(S0, CORNER2.s, go), S0, back2);
-  wordmark([lx, ly], ls, el('g', { opacity: a }));
+  const lx = lerp(lerp(x0, CORNER2.x, go), x0 + (pw + GAP + fw) / 2 - pw / 2, back2), ly = lerp(lerp(y0, CORNER2.y, go), yc, back2), ls = lerp(lerp(S0, CORNER2.s, go), S0, back2);
+  wordmark([lx, ly], ls, el('g', { opacity: a }), drawn);
   if (adr > 0) text([W / 2, yc + 24 * S0 + 110 + 20 * (1 - adr)], 'github.com/FrontierCS/Pumpkin', { class: 'cmd', 'text-anchor': 'middle', opacity: adr, style: 'font-size:46px' });
   if (gone > 0) {
     const hx = x0 + pw + GAP / 2;
@@ -103,13 +103,12 @@ function render(t) {
     const f = el('g', { transform: `translate(${x0 + pw + GAP + 40 * (1 - gone)},${y0 + 24 * (1 - b)}) scale(${S0})`, class: 'fcs', opacity: b * gone });
     f.innerHTML = FCS.shapes;
   }
-  // the cover: frame 0 is the closing picture, held 0.2 s; then its logo glides to the opening's place as its
-  // address fades, and at 0.55 s the opening, whose logo has faded in there by then, takes over
-  if (t < 0.55) {
-    const u = prog(t, 0.2, 0.35);
-    el('rect', { width: W, height: H, fill: '#fff' });
-    wordmark([lerp(x0 + (pw + GAP + fw) / 2 - pw / 2, x0, u), lerp(yc, y0, u)], S0);
-    text([W / 2, yc + 24 * S0 + 110], 'github.com/FrontierCS/Pumpkin', { class: 'cmd', 'text-anchor': 'middle', opacity: 1 - u, style: 'font-size:46px' });
+  // the cover: frame 0 is the closing picture, held 0.2 s; it fades, and the opening draws its logo in lines
+  if (t < 0.35) {
+    const c = el('g', { opacity: 1 - prog(t, 0.2, 0.15) });
+    el('rect', { width: W, height: H, fill: '#fff' }, c);
+    wordmark([x0 + (pw + GAP + fw) / 2 - pw / 2, yc], S0, c);
+    text([W / 2, yc + 24 * S0 + 110], 'github.com/FrontierCS/Pumpkin', { class: 'cmd', 'text-anchor': 'middle', style: 'font-size:46px' }, c);
   }
 }
 window.render = render;

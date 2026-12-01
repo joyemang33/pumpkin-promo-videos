@@ -83,9 +83,19 @@ function typed(t, a, p, str, attrs = {}) {
   const shown = str.slice(0, n) + (t > a && (n < str.length || Math.floor(t / (BEAT / 2)) % 2 === 0) ? '▌' : '');
   return text(p, shown, { class: 'cmd', ...attrs });
 }
-function wordmark(p, scale, parent = svg) {
+// `u` < 1 draws the lockup in lines: the ring, then the tile's outline, then the name's, every letter at once; their
+// fills come in at the end
+function wordmark(p, scale, parent = svg, u = 1) {
   const g = el('g', { transform: `translate(${p[0]},${p[1]}) scale(${scale})`, class: 'wm' }, parent);
   g.innerHTML = WORDMARK.shapes;
+  if (u >= 1) return g;
+  const line = (q, v, part = 1) => { q.setAttribute('pathLength', 1); q.setAttribute('stroke-dasharray', `${v * part} 1`); if (v <= 0) q.setAttribute('visibility', 'hidden'); };
+  const fill = prog(u, 0.8, 0.2), [ring, tile, name] = ['.ring', '.tile', '.name'].map(c => g.querySelector(c));
+  line(ring, prog(u, 0, 0.35, out));
+  // a dash pattern starts again on each letter's outline, so the name's is as long as its longest outline
+  for (const [q, v, w, part] of [[tile, prog(u, 0.25, 0.25, out), 5, 1], [name, prog(u, 0.15, 0.7, v => v), 16, 0.16]]) {
+    line(q, v, part); q.setAttribute('fill-opacity', fill); q.setAttribute('stroke', getComputedStyle(q).fill); q.setAttribute('stroke-width', w * (1 - fill));
+  }
   return g;
 }
 // The opening: the Pumpkin and FrontierCS lockups side by side, a hairline between; then FrontierCS fades and the

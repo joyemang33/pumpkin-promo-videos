@@ -268,7 +268,7 @@ const T1 = [
 // the cues: what lands on which beat, for the camera's punch and for the score
 {
   const at = f => STATIONS.find(s => s[2] === f)[0], END = DURATION - 4;
-  cue(0, 'chime', 'Pumpkin'); cue(B(1), 'chime2', 'FrontierCS'); cue(INTRO - B(3), 'whoosh', 'logo to its corner');
+  cue(B(0.7), 'type2', 'logo drawn'); cue(B(3.2), 'chime', 'Pumpkin'); cue(B(3.5), 'chime2', 'FrontierCS'); cue(INTRO - B(3), 'whoosh', 'logo to its corner');
   STATIONS.forEach(([a, b], i) => { if (i) hit(a, 'land', 'station ' + i); if (i < STATIONS.length - 1) cue(b - PAN, 'swish', 'camera'); });
   PARTS.forEach((_, i) => hit(at(messy) + B(i * EACH), 'pop', 'part'));
   cue(at(messy) + B(5), 'tangle', 'wires');
