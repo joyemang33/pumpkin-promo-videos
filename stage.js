@@ -61,7 +61,7 @@ function popBox(g, e, [x0, x1], [y0, y1], [z0, z1], fill, stroke, more) {
 function hero(t, a, b, str) {
   const v = 1 - prog(t, b - PAN - beats(0.25), beats(0.25));
   if (t < a || v <= 0) return;
-  const line = text([W / 2, H - 100 - 16 * (1 - v)], '', { class: 'cap', 'text-anchor': 'middle', opacity: v });
+  const line = text([W / 2, H - 64 - 16 * (1 - v)], '', { class: 'cap', 'text-anchor': 'middle', opacity: v });
   str.split(' ').forEach((word, i) => {
     const u = prog(t, a + beats(i * 0.5), beats(0.25), out), span = el('tspan', { 'fill-opacity': u }, line);
     span.textContent = (i ? ' ' : '') + word;

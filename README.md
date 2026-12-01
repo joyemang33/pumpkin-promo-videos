@@ -5,7 +5,7 @@ browser, frame by frame, with a score synthesized from the picture's own cue she
 
 | Video | Page | Length | State (2026-11-30) |
 |---|---|---|---|
-| Launch: what Pumpkin does and how it is used, in nine points | `video1.js` | 44 s | v4, in review |
+| Launch: what Pumpkin does and how it is used, in seven points | `video1.js` | 48 s | v5, in review |
 | Multi-agent: seven agents do one piece of research | `video2.js` | 50 s | draft; its skills, posts, scores and counts are placeholders |
 
 ## How a video is made
