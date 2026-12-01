@@ -58,10 +58,10 @@ const FLOWS = [
   ['rtx-h100', [['agent'], ['runner', 'H100', 'Cycles'], ['judge', 'H100 ×5', 'Cycles']]],
   ['agentic-ppl', [['agent'], ['runner', '2×H100 ×8', 'Flint + Inkling'], ['judge', '×21'], ['evaluator', '2×H100 ×4', 'Flint + Inkling']]],
 ];
-const SEGS = [5.5, 7.5, 5.25, 5.75], STARTS = SEGS.map((_, i) => SEGS.slice(0, i).reduce((a, b) => a + b, 0)), STEP2 = 400;   // the beats each workflow stays
+const SEGS = [6.5, 8.75, 6.25, 6.5], STARTS = SEGS.map((_, i) => SEGS.slice(0, i).reduce((a, b) => a + b, 0)), STEP2 = 400;   // the beats each workflow stays
 // vllm's swe role: SWE-bench's own sandboxes, one to a task, which the role's sandbox takes in
-const LOAD = { at: 1.2, fall: 0.8, gap: 0.9 };   // the beat a workflow's models start to drop into their boxes, the beats a drop takes, the beats between a box's two models
-const MINI = { n: 12, w: 84, d: 56, h: 58, at: 2.4, fly: 4 };
+const LOAD = { at: 1.4, fall: 1, gap: 1.1 };   // the beat a workflow's models start to drop into their boxes, the beats a drop takes, the beats between a box's two models
+const MINI = { n: 12, w: 84, d: 56, h: 58, at: 2.9, fly: 4.8 };
 function shapes(l, d, g, x0) {
   const e0 = enter(l, -B(3), B(1)), n = Math.max(0, STARTS.findLastIndex(b => l >= B(b))), SEG = SEGS[n], ls = l - B(STARTS[n]), [name, roles] = FLOWS[n];
   const leave = n < FLOWS.length - 1 ? 1 - prog(ls, B(SEG - 0.2), B(0.2), u => u) : 1, flash = pulse(ls, 0, B(1));
@@ -212,12 +212,12 @@ function limits(l, d, g, x0) {
   CALLS.forEach(([s, len, far], i) => {
     const u = prog(l, B(s), B(len), v => v); if (u <= 0) return;
     const last = i === 2, gone = last ? 0 : prog(l, B(s + len + 0.1), B(0.35)); if (gone >= 1) return;
-    const w = T.len * far * u - (last ? 18 * bang : 0), on = last && stopped, c = el('g', { opacity: 1 - gone }, gg);
+    const w = (T.len - (last ? 16 : 0)) * far * u - (last ? 18 * bang : 0), on = last && stopped, c = el('g', { opacity: 1 - gone }, gg);
     box(PW, [x0, x0 + Math.max(w, 6)], [0, T.d], [0, T.h], on ? '#fff' : 'url(#hatch)', on ? ORANGE : INK, SW, c);
     if (on) box(PW, [x0, x0 + w], [0, T.d], [0, T.h], ORANGE, 'none', 0, c).setAttribute('opacity', 0.25 + 0.3 * bang);
   });
   wall();
-  if (stopped) { const p = PW(x0 + T.len * 0.5, 0, 0), s = el('g', { transform: `translate(${p[0]},${p[1]}) scale(${1 + 0.3 * bang})` }, gg); text([0, 110], 'timeout', { class: 'v', 'text-anchor': 'middle', style: `font-size:84px;font-weight:600;fill:${ORANGE}` }, s); }
+  if (stopped) { const p = PW(x0 + T.len * 0.5, 0, 0), s = el('g', { transform: `translate(${p[0]},${p[1]}) scale(${1 + 0.3 * bang})` }, gg); text([0, 160], 'timeout', { class: 'v', 'text-anchor': 'middle', style: `font-size:84px;font-weight:600;fill:${ORANGE}` }, s); }
 }
 
 // The last station: the workflows of FrontierCS tasks, small, each under its task's name (their shapes are their
@@ -270,7 +270,7 @@ const up = (m, by) => [m[0], m[1] - by];
 const T1 = [
   [messy, 6, 'Multi-agent, multi-sandbox runs get messy.', [(2 * COLX + BW + ROWY) / 2 + 60, -205], 0.76],
   [file, 4, 'Use one file to define the workflow.', [CARD.w / 2, -CARD.h / 2]],
-  [shapes, 12, ['Every role in its own sandbox.', 'Centralized communication management.'], up(rowMid(5 * STEP2), 40), 0.74],
+  [shapes, 14, ['Every role in its own sandbox.', 'Centralized communication management.'], up(rowMid(5 * STEP2), 40), 0.74],
   [rsi2, 6, 'Less effort and error in RSI workflows.', [(RX + SLAB.w + BD / 2) / 2, -225], 0.85],
   [limits, 6, 'Set a budget for each resource.', [990, -300], 0.6],
   [guard, 6, 'Clear goal. Clear metric. Clear isolation.', up(rowMid(1640), 60), 0.88],
