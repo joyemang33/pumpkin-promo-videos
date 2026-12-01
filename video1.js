@@ -21,10 +21,9 @@ function messy(l, d, g, x0) {
   const N = at.length * (at.length - 1) / 2; let n = 0;
   for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++, n++) {
     if ((i * 7 + j * 3) % 5 > 2) continue;        // 3 pairs in 5: enough wire to tangle
-    const w = clamp(wire * N / 4 - (n * 7 % N) / 4) * cut;   // in a scrambled order, so every part is wired early if (w <= 0) continue;
+    const w = clamp(wire * N / 4 - (n * 7 % N) / 4) * cut; if (w <= 0) continue;   // in a scrambled order, so every part is wired early
     const a = PW(x0 + at[i][1] + 150, at[i][2] + BD, BH + at[i][3]), b = PW(x0 + at[j][1] + 150, at[j][2] + BD, BH + at[j][3]), k = (i * 5 + j * 3) % 4;
     el('path', { d: `M${a[0]},${a[1]} C${a[0] + 60},${a[1] - 150 - 70 * k} ${b[0] - 60},${b[1] - 110 - 90 * ((k + 2) % 4)} ${b[0]},${b[1]}`, fill: 'none', stroke: INK, 'stroke-width': 3, 'stroke-opacity': 0.55 * cut, pathLength: 1, 'stroke-dasharray': `${w} 1` }, g);
-    el('circle', { cx: a[0], cy: a[1] - 2, r: 7, fill: INK, opacity: cut }, g); if (w >= 1) el('circle', { cx: b[0], cy: b[1] - 2, r: 7, fill: INK, opacity: cut }, g);   // a plug at each end
   }
   // each part carries where it runs as an ink sticker in its front's corner
   at.forEach(([name, x, y, z, e, on]) => popBox(g, { ...e, k: e.k * (1 - 0.55 * gather), o: e.o * (1 - prog(gather, 0.9, 0.1, u => u)) }, [x0 + x, x0 + x + BW], [y, y + BD], [z, z + BH], '#fff', INK, gg => {
